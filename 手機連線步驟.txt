@@ -34,3 +34,15 @@
 - 手機 ⋯ 裡「🔒 所有裝置登出」：所有手機都要重新輸入 PIN
 - 建議 PIN 改成 8 位以上：編輯 phone_remote_config.json 的 "pin"
 - 不用時請關掉黑色視窗（外網通道就關了）
+
+【固定入口（v1.16，選用）】
+筆電每次啟動拿到新網址，會自動傳到你自己的 GAS；手機只要開 GAS 那個固定網址就會跳到最新的登入頁。
+1. script.google.com 新專案，貼上 repo 的 gas/Relay.gs。
+2. 專案設定 → 指令碼屬性，新增 WRITE_TOKEN 與 READ_KEY（各一串 20 字以上的隨機英數字，不要貼到 GitHub）。
+3. 部署 → 網頁應用程式，執行身分「我」，誰可以存取「所有人」，複製網址（.../exec）。
+4. phone_remote_config.json 加兩行（前一行結尾要有逗號）：
+   "relay_url": "上面的 .../exec 網址",
+   "relay_token": "WRITE_TOKEN 那串"
+5. 手機 ⋯ →「⟳ 更新到最新版」，再重開啟動.bat。
+6. 手機開「.../exec?k=READ_KEY」會跳到遙控登入頁；把這串網址存進入口頁的 📱 按鈕。
+沒設 relay_url / relay_token 時，行為跟以前完全一樣。

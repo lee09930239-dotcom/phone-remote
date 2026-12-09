@@ -28,3 +28,6 @@
 ## 其他規則檔
 - `GEMINI.md`（若存在）：給 Gemini 的精簡版規則，內容與本檔一致；衝突時以本檔為準。
 
+
+## 固定入口（v1.16）
+- 筆電取得 trycloudflare 網址後，若 config 有 relay_url / relay_token，會 POST 到使用者自己的 GAS（`gas/Relay.gs`）；手機開 GAS 網址 ?k=READ_KEY 會跳轉到目前網址。金鑰只在 GAS 指令碼屬性與本機 config，不進 repo。
