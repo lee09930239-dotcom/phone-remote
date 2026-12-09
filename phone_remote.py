@@ -6,7 +6,7 @@ import asyncio, ctypes, hashlib, hmac, io, json, os, secrets, sys, threading, ti
 from concurrent.futures import ThreadPoolExecutor
 from aiohttp import web
 
-VERSION = "1.15"
+VERSION = "1.16"
 PORT = 8777
 UPDATE_URL = "https://raw.githubusercontent.com/lee09930239-dotcom/phone-remote/HEAD/phone_remote.py"
 BASE = os.path.dirname(sys.executable if getattr(sys, "frozen", False) else os.path.abspath(__file__))
@@ -452,6 +452,20 @@ $m.Send()
     except Exception as e:
         print("Outlook 寄信失敗：", e)
 
+def notify_relay(url):
+    """把新網址送到自己的 GAS 中繼（固定入口用）。config 沒設 relay_url / relay_token 就跳過"""
+    ru = str(CFG.get("relay_url", "")).strip(); tk = str(CFG.get("relay_token", "")).strip()
+    if not ru or not tk: return
+    import urllib.request
+    data = json.dumps({"token": tk, "url": url}).encode("utf-8")
+    for i in range(3):
+        try:
+            req = urllib.request.Request(ru, data=data, headers={"Content-Type": "text/plain;charset=utf-8"})
+            r = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace").strip()
+            print("已更新固定入口（GAS）" if r == "ok" else "固定入口回應：" + r[:50]); return
+        except Exception as e:
+            print("固定入口更新失敗（第%d次）：%s" % (i + 1, e)); time.sleep(5)
+
 def notify_login(ua):
     """有人用 PIN 登入成功就寄信通知（不是你自己的話：關掉黑色視窗、改 PIN）"""
     to = str(CFG.get("notify_email", "")).strip()
@@ -492,6 +506,7 @@ def tunnel_loop():
                 with open(URL_FILE, "w", encoding="utf-8") as f: f.write(last + "\n")
                 print("=" * 50); print(" 手機網址：" + last); print("=" * 50)
                 if CFG.get("notify", "outlook") == "outlook": threading.Thread(target=notify_outlook, args=(last,), daemon=True).start()
+                threading.Thread(target=notify_relay, args=(last,), daemon=True).start()
         print("外網通道中斷，10 秒後重連"); time.sleep(10)
 
 def do_update():
